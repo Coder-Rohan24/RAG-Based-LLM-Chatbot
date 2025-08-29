@@ -1,5 +1,5 @@
 # RAG Based LLM AI Chatbot 🤖
-RAG Based LLM AI Chatbot Built using Open Source Stack (Llama 3.2 Model, BGE Embeddings, and Qdrant running locally within a Docker Container)
+RAG Based LLM AI Chatbot Built using Open Source Stack (Llama 3.2 Model, BGE Embeddings, and ChromaDB for local vector storage)
 
 ![RAG Based LLM AI Chatbot](sct.png)
 
@@ -23,7 +23,7 @@ The Document Buddy App leverages a combination of cutting-edge technologies to d
   
 - **[BGE Embeddings from HuggingFace](https://huggingface.co/BAAI/bge-small-en)**: Used to generate high-quality embeddings for the processed documents, facilitating effective semantic search and retrieval.
   
-- **[Qdrant](https://qdrant.tech/)**: A vector database running locally via Docker, responsible for storing and managing the generated embeddings for fast and scalable retrieval.
+- **[ChromaDB](https://www.trychroma.com/)**: A local vector database used for storing and managing the generated embeddings for fast and scalable retrieval without requiring Docker.
   
 - **[LLaMA 3.2 via Ollama](https://ollama.com/)**: Integrated as the local language model to power the chatbot, providing intelligent and context-aware responses based on the document embeddings.
   
@@ -47,7 +47,7 @@ Follow these instructions to set up and run the Document Buddy App on your local
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/GURPREETKAURJETHRA/RAG-Based-LLM-Chatbot.git
+git clone https://github.com/Coder-Rohan24/RAG-Based-LLM-Chatbot.git
 cd RAG-Based-LLM-Chatbot
 ```
 
@@ -150,7 +150,7 @@ git push origin feature/YourFeatureName
 
 •	LangChain Documentation: https://langchain.readthedocs.io/
 
-•	Qdrant Documentation: https://qdrant.tech/documentation/
+•	ChromaDB Documentation: https://docs.trychroma.com/
 
 •	ChatOllama Documentation: https://github.com/langchain-ai/langchain-llms#ollama
 
@@ -163,6 +163,6 @@ Distributed under the MIT License. See `LICENSE` for more information.
 ---
 
 #### **If you like this LLM Project do drop ⭐ to this repo**
-#### Follow me on [![LinkedIn](https://img.shields.io/badge/linkedin-%230077B5.svg?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/gurpreetkaurjethra/) &nbsp; [![GitHub](https://img.shields.io/badge/github-%23121011.svg?style=for-the-badge&logo=github&logoColor=white)](https://github.com/GURPREETKAURJETHRA/)
+#### Follow me on [![LinkedIn](https://img.shields.io/badge/linkedin-%230077B5.svg?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/anirban-halder-b252a7258/) &nbsp; [![GitHub](https://img.shields.io/badge/github-%23121011.svg?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Coder-Rohan24/RAG-Based-LLM-Chatbot.git)
 
 ---

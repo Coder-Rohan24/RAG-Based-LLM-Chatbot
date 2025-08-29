@@ -4,8 +4,8 @@ import os
 import base64
 from langchain_community.document_loaders import UnstructuredPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
-from langchain_community.embeddings import HuggingFaceBgeEmbeddings
-from langchain_community.vectorstores import Qdrant
+from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_community.vectorstores import Chroma
 
 class EmbeddingsManager:
     def __init__(
@@ -13,26 +13,23 @@ class EmbeddingsManager:
         model_name: str = "BAAI/bge-small-en",
         device: str = "cpu",
         encode_kwargs: dict = {"normalize_embeddings": True},
-        qdrant_url: str = "http://localhost:6333",
-        collection_name: str = "vector_db",
+        persist_directory: str = "chroma_db_folder",
     ):
         """
-        Initializes the EmbeddingsManager with the specified model and Qdrant settings.
+        Initializes the EmbeddingsManager with the specified model and ChromaDB settings.
 
         Args:
             model_name (str): The HuggingFace model name for embeddings.
             device (str): The device to run the model on ('cpu' or 'cuda').
             encode_kwargs (dict): Additional keyword arguments for encoding.
-            qdrant_url (str): The URL for the Qdrant instance.
-            collection_name (str): The name of the Qdrant collection.
+            persist_directory (str): The directory path for ChromaDB persistence.
         """
         self.model_name = model_name
         self.device = device
         self.encode_kwargs = encode_kwargs
-        self.qdrant_url = qdrant_url
-        self.collection_name = collection_name
+        self.persist_directory = persist_directory
 
-        self.embeddings = HuggingFaceBgeEmbeddings(
+        self.embeddings = HuggingFaceEmbeddings(
             model_name=self.model_name,
             model_kwargs={"device": self.device},
             encode_kwargs=self.encode_kwargs,
@@ -40,7 +37,7 @@ class EmbeddingsManager:
 
     def create_embeddings(self, pdf_path: str):
         """
-        Processes the PDF, creates embeddings, and stores them in Qdrant.
+        Processes the PDF, creates embeddings, and stores them in ChromaDB.
 
         Args:
             pdf_path (str): The file path to the PDF document.
@@ -64,17 +61,18 @@ class EmbeddingsManager:
         if not splits:
             raise ValueError("No text chunks were created from the documents.")
 
-        # Create and store embeddings in Qdrant
+        # Create and store embeddings in ChromaDB
         try:
-            qdrant = Qdrant.from_documents(
+            if not os.path.exists(self.persist_directory):
+                os.makedirs(self.persist_directory)
+            db = Chroma.from_documents(
                 splits,
                 self.embeddings,
-                url=self.qdrant_url,
-                prefer_grpc=False,
-                collection_name=self.collection_name,
+                persist_directory=self.persist_directory
             )
+            db.persist()
         except Exception as e:
-            raise ConnectionError(f"Failed to connect to Qdrant: {e}")
+            raise ConnectionError(f"Failed to store embeddings in ChromaDB: {e}")
 
-        return "✅ Vector DB Successfully Created and Stored in Qdrant!"
+        return "✅ Vector DB Successfully Created and Stored in ChromaDB!"
 

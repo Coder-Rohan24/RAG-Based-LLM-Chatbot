@@ -1,11 +1,10 @@
 # chatbot.py
 
 import os
-from langchain_community.embeddings import HuggingFaceBgeEmbeddings
-from langchain_community.vectorstores import Qdrant
+from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_community.vectorstores import Chroma
 from langchain_ollama import ChatOllama
-from qdrant_client import QdrantClient
-from langchain import PromptTemplate
+from langchain_core.prompts import PromptTemplate
 from langchain.chains import RetrievalQA
 import streamlit as st
 
@@ -17,8 +16,7 @@ class ChatbotManager:
         encode_kwargs: dict = {"normalize_embeddings": True},
         llm_model: str = "llama3.2:3b",
         llm_temperature: float = 0.7,
-        qdrant_url: str = "http://localhost:6333",
-        collection_name: str = "vector_db",
+        persist_directory: str = "chroma_db_folder",
     ):
         """
         Initializes the ChatbotManager with embedding models, LLM, and vector store.
@@ -29,25 +27,21 @@ class ChatbotManager:
             encode_kwargs (dict): Additional keyword arguments for encoding.
             llm_model (str): The local LLM model name for ChatOllama.
             llm_temperature (float): Temperature setting for the LLM.
-            qdrant_url (str): The URL for the Qdrant instance.
-            collection_name (str): The name of the Qdrant collection.
+            persist_directory (str): The directory path for ChromaDB persistence.
         """
         self.model_name = model_name
         self.device = device
         self.encode_kwargs = encode_kwargs
         self.llm_model = llm_model
         self.llm_temperature = llm_temperature
-        self.qdrant_url = qdrant_url
-        self.collection_name = collection_name
+        self.persist_directory = persist_directory
 
         # Initialize Embeddings
-        self.embeddings = HuggingFaceBgeEmbeddings(
+        self.embeddings = HuggingFaceEmbeddings(
             model_name=self.model_name,
             model_kwargs={"device": self.device},
             encode_kwargs=self.encode_kwargs,
-        )
-
-        # Initialize Local LLM
+        )        # Initialize Local LLM
         self.llm = ChatOllama(
             model=self.llm_model,
             temperature=self.llm_temperature,
@@ -65,16 +59,12 @@ Only return the helpful answer. Answer must be detailed and well explained.
 Helpful answer:
 """
 
-        # Initialize Qdrant client
-        self.client = QdrantClient(
-            url=self.qdrant_url, prefer_grpc=False
-        )
-
-        # Initialize the Qdrant vector store
-        self.db = Qdrant(
-            client=self.client,
-            embeddings=self.embeddings,
-            collection_name=self.collection_name
+        # Initialize the Chroma vector store
+        if not os.path.exists(self.persist_directory):
+            os.makedirs(self.persist_directory)
+        self.db = Chroma(
+            persist_directory=self.persist_directory,
+            embedding_function=self.embeddings
         )
 
         # Initialize the prompt
@@ -91,13 +81,13 @@ Helpful answer:
 
         # Initialize the RetrievalQA chain with return_source_documents=False
         self.qa = RetrievalQA.from_chain_type(
-            llm=self.llm,
-            chain_type="stuff",
-            retriever=self.retriever,
-            return_source_documents=False,  # Set to False to return only 'result'
-            chain_type_kwargs=self.chain_type_kwargs,
-            verbose=False
-        )
+        llm=self.llm,
+        chain_type="stuff",
+        retriever=self.retriever,
+        return_source_documents=False,  # Set to False to return only 'result'
+        chain_type_kwargs=self.chain_type_kwargs,
+        verbose=False
+    )
 
     def get_response(self, query: str) -> str:
         """
